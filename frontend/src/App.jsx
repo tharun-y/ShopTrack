@@ -19,6 +19,7 @@ import Suppliers from './pages/Suppliers';
 import Payments from './pages/Payments';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
+import Processing from './pages/Processing';
 
 // Layout
 import DashboardLayout from './layouts/DashboardLayout';
@@ -110,6 +111,7 @@ function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="products" element={<Products />} />
             <Route path="stock" element={<Stock />} />
+            <Route path="processing" element={<Processing />} />
             <Route path="sales" element={<Sales />} />
             <Route path="expenses" element={<Expenses />} />
             <Route path="customers" element={<Customers />} />

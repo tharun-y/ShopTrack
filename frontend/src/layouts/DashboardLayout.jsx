@@ -16,6 +16,7 @@ import {
   Menu,
   X,
   Store,
+  Droplets,
 } from 'lucide-react';
 
 export default function DashboardLayout() {
@@ -28,6 +29,7 @@ export default function DashboardLayout() {
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Products & Stock', path: '/products', icon: Package },
     { name: 'Incoming Loads', path: '/stock', icon: TruckIcon },
+    { name: 'Processing & Costing', path: '/processing', icon: Droplets },
     { name: 'Sales', path: '/sales', icon: ShoppingCart },
     { name: 'Expenses', path: '/expenses', icon: Receipt },
     { name: 'Customers', path: '/customers', icon: Users },

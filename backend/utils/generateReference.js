@@ -19,3 +19,9 @@ export const generatePaymentReference = () => {
   const random = Math.random().toString(36).substring(2, 6).toUpperCase();
   return `PAY-${timestamp}-${random}`;
 };
+
+export const generateProcessingReference = () => {
+  const timestamp = Date.now().toString(36).toUpperCase();
+  const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+  return `PROC-${timestamp}-${random}`;
+};

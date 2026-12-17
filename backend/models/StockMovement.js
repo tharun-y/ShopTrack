@@ -15,7 +15,7 @@ const stockMovementSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['purchase', 'sale', 'return', 'adjustment'],
+      enum: ['purchase', 'sale', 'return', 'adjustment', 'processing_in', 'processing_out'],
       required: true,
     },
     quantity: {
@@ -24,7 +24,7 @@ const stockMovementSchema = new mongoose.Schema(
     },
     referenceType: {
       type: String,
-      enum: ['StockEntry', 'Sale', 'Manual'],
+      enum: ['StockEntry', 'Sale', 'ProcessingBatch', 'Manual'],
       required: true,
     },
     referenceId: {

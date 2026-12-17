@@ -36,9 +36,14 @@ const limiter = rateLimit({
 app.use('/api', limiter);
 
 // CORS
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
     credentials: true,
   })
 );
@@ -61,6 +66,7 @@ import supplierRoutes from './routes/supplierRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
+import processingRoutes from './routes/processingRoutes.js';
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -73,6 +79,7 @@ app.use('/api/suppliers', supplierRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/processing', processingRoutes);
 
 // Health check route
 app.get('/health', (req, res) => {
