@@ -140,9 +140,9 @@ export default function Expenses() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-text-primary">Expenses</h1>
-        <button onClick={openAddModal} className="btn-primary inline-flex items-center gap-2 self-start">
-          <Plus className="w-4 h-4" />
+        <h1 className="text-2xl font-bold text-text-primary">Shop Expenses</h1>
+        <button onClick={openAddModal} className="btn-primary py-2.5 px-5 text-base inline-flex items-center gap-2 self-start">
+          <Plus className="w-5 h-5" />
           Add Expense
         </button>
       </div>

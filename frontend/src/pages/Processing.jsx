@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency, formatDate, formatDateInput } from '../utils/formatters';
-import { Droplets, Calculator, Trash2, Search, CheckCircle, X } from 'lucide-react';
+import { Droplets, Calculator, Trash2, Search, CheckCircle, X, ArrowRight } from 'lucide-react';
 
 const INITIAL_FORM = {
   rawProduct: '',
@@ -49,7 +49,7 @@ export default function Processing() {
         setProducts(res.data.products);
       }
     } catch {
-      // Handled when submitting
+      // Handled on submit
     }
   };
 
@@ -62,7 +62,7 @@ export default function Processing() {
         setBatches(res.data.batches);
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load processing history');
+      setError(err.response?.data?.message || 'Could not load past batches');
     } finally {
       setLoading(false);
     }
@@ -131,53 +131,62 @@ export default function Processing() {
       const res = await api.post('/processing', payload);
       if (res.data.success) {
         setFeedback(
-          `Batch ${res.data.batch.referenceNumber} saved! Inventory updated and final price calculated at ${formatCurrency(res.data.batch.finalSellingPrice, currency)}/${selectedOutputProduct?.unit || 'unit'}.`
+          `Saved! New stock added and Final Price is ${formatCurrency(res.data.batch.finalSellingPrice, currency)} per ${selectedOutputProduct?.unit || 'unit'}.`
         );
         setFormData({ ...INITIAL_FORM, processingDate: formatDateInput() });
         fetchBatches();
         fetchProducts();
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to record processing batch');
+      setError(err.response?.data?.message || 'Could not save this batch');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (batch) => {
-    if (!window.confirm(`Delete batch ${batch.referenceNumber}? This will reverse the stock quantities.`)) return;
+    if (!window.confirm(`Delete batch ${batch.referenceNumber}? Stock will be restored.`)) return;
     setError('');
     setFeedback('');
     try {
       const res = await api.delete(`/processing/${batch._id}`);
       if (res.data.success) {
-        setFeedback('Processing batch deleted and stock reversed');
+        setFeedback('Batch deleted and stock restored');
         fetchBatches();
         fetchProducts();
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to delete batch');
+      setError(err.response?.data?.message || 'Could not delete batch');
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-semibold text-text-primary flex items-center gap-2">
-            <Droplets className="w-6 h-6 text-primary" />
-            Processing & Final Price Costing
-          </h1>
-          <p className="text-sm text-text-secondary">
-            Convert raw stock (e.g. Groundnut in kg) into finished goods (e.g. Oil in litres) with labour, other charges, and final price calculation.
-          </p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-text-primary flex items-center gap-2">
+          <Droplets className="w-7 h-7 text-amber-600" />
+          Make Oil / Process Stock
+        </h1>
+        <p className="text-sm text-text-secondary mt-1">
+          Simple 3-step calculator: Raw Stock Cost → Oil Litres Made → Add Labour &amp; Other Costs → Get Final Price
+        </p>
+      </div>
+
+      {/* Simple Visual Guide */}
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-wrap items-center justify-center gap-3 text-sm font-medium text-amber-900">
+        <span className="bg-white px-3 py-1.5 rounded-lg border border-amber-200">1. Raw Stock (e.g. Groundnut kg)</span>
+        <ArrowRight className="w-4 h-4" />
+        <span className="bg-white px-3 py-1.5 rounded-lg border border-amber-200">2. Oil Made (Litres)</span>
+        <ArrowRight className="w-4 h-4" />
+        <span className="bg-white px-3 py-1.5 rounded-lg border border-amber-200">3. Labour + Extra Costs</span>
+        <ArrowRight className="w-4 h-4" />
+        <span className="bg-primary text-white px-3 py-1.5 rounded-lg font-bold">Final Price / Litre</span>
       </div>
 
       {feedback && (
-        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded flex justify-between items-center">
-          <span className="flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 flex-shrink-0" />
+        <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg flex justify-between items-center">
+          <span className="flex items-center gap-2 font-medium">
+            <CheckCircle className="w-5 h-5 flex-shrink-0" />
             {feedback}
           </span>
           <button onClick={() => setFeedback('')}><X className="w-4 h-4" /></button>
@@ -185,30 +194,33 @@ export default function Processing() {
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded flex justify-between items-center">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex justify-between items-center">
           <span>{error}</span>
           <button onClick={() => setError('')}><X className="w-4 h-4" /></button>
         </div>
       )}
 
-      {/* Calculator & Batch Form */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <form onSubmit={handleSubmit} className="lg:col-span-2 card space-y-5">
-          {/* Step 1: Total Stock & Cost */}
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-primary mb-3">
-              1. Raw Material Stock & Cost
-            </h2>
+        <form onSubmit={handleSubmit} className="lg:col-span-2 card space-y-6">
+          {/* Step 1 */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">
+                1
+              </span>
+              <h2 className="text-base font-bold text-text-primary">Raw Stock &amp; Cost</h2>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-text-primary mb-1">Raw Material *</label>
+                <label className="block text-sm font-semibold text-text-primary mb-1">Which Raw Item? *</label>
                 <select
                   required
                   value={formData.rawProduct}
                   onChange={(e) => handleRawProductChange(e.target.value)}
-                  className="input-field"
+                  className="input-field py-2.5"
                 >
-                  <option value="">Select Raw Stock</option>
+                  <option value="">Choose Item</option>
                   {products.map((p) => (
                     <option key={p._id} value={p._id}>
                       {p.name} ({p.availableQuantity} {p.unit})
@@ -216,8 +228,8 @@ export default function Processing() {
                   ))}
                 </select>
                 {selectedRawProduct && (
-                  <p className="text-xs text-text-secondary mt-1">
-                    Total Stock: {selectedRawProduct.availableQuantity} {selectedRawProduct.unit} (Value:{' '}
+                  <p className="text-xs text-primary font-medium mt-1">
+                    In Stock: {selectedRawProduct.availableQuantity} {selectedRawProduct.unit} (Total:{' '}
                     {formatCurrency(
                       (selectedRawProduct.availableQuantity || 0) * (selectedRawProduct.averageCost || 0),
                       currency
@@ -228,8 +240,8 @@ export default function Processing() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-text-primary mb-1">
-                  Quantity Used {selectedRawProduct ? `(${selectedRawProduct.unit})` : ''} *
+                <label className="block text-sm font-semibold text-text-primary mb-1">
+                  How Much Used? {selectedRawProduct ? `(${selectedRawProduct.unit})` : ''} *
                 </label>
                 <input
                   type="number"
@@ -238,14 +250,14 @@ export default function Processing() {
                   required
                   value={formData.rawQuantity}
                   onChange={(e) => setFormData({ ...formData, rawQuantity: e.target.value })}
-                  className="input-field"
+                  className="input-field py-2.5 text-base"
                   placeholder="e.g. 100"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-text-primary mb-1">
-                  Cost per {selectedRawProduct?.unit || 'Unit'} *
+                <label className="block text-sm font-semibold text-text-primary mb-1">
+                  Cost of 1 {selectedRawProduct?.unit || 'Unit'} *
                 </label>
                 <input
                   type="number"
@@ -254,7 +266,7 @@ export default function Processing() {
                   required
                   value={formData.rawUnitCost}
                   onChange={(e) => setFormData({ ...formData, rawUnitCost: e.target.value })}
-                  className="input-field"
+                  className="input-field py-2.5 text-base"
                   placeholder="e.g. 120"
                 />
               </div>
@@ -263,21 +275,25 @@ export default function Processing() {
 
           <hr className="border-border" />
 
-          {/* Step 2: Outcome Quantity & Cost */}
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-primary mb-3">
-              2. Outcome Product & Quantity
-            </h2>
+          {/* Step 2 */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">
+                2
+              </span>
+              <h2 className="text-base font-bold text-text-primary">Output Made (Oil / Final Item)</h2>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-text-primary mb-1">Finished Product *</label>
+                <label className="block text-sm font-semibold text-text-primary mb-1">Final Item Made *</label>
                 <select
                   required
                   value={formData.outputProduct}
                   onChange={(e) => setFormData({ ...formData, outputProduct: e.target.value })}
-                  className="input-field"
+                  className="input-field py-2.5"
                 >
-                  <option value="">Select Outcome Product</option>
+                  <option value="">Choose Output Item</option>
                   {products
                     .filter((p) => p._id !== formData.rawProduct)
                     .map((p) => (
@@ -288,14 +304,14 @@ export default function Processing() {
                 </select>
                 {selectedOutputProduct && (
                   <p className="text-xs text-text-secondary mt-1">
-                    Current Stock: {selectedOutputProduct.availableQuantity} {selectedOutputProduct.unit}
+                    In Stock: {selectedOutputProduct.availableQuantity} {selectedOutputProduct.unit}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-text-primary mb-1">
-                  Outcome Qty {selectedOutputProduct ? `(${selectedOutputProduct.unit})` : ''} *
+                <label className="block text-sm font-semibold text-text-primary mb-1">
+                  How Much Made? {selectedOutputProduct ? `(${selectedOutputProduct.unit})` : ''} *
                 </label>
                 <input
                   type="number"
@@ -304,14 +320,14 @@ export default function Processing() {
                   required
                   value={formData.outputQuantity}
                   onChange={(e) => setFormData({ ...formData, outputQuantity: e.target.value })}
-                  className="input-field"
+                  className="input-field py-2.5 text-base"
                   placeholder="e.g. 42"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-text-primary mb-1">
-                  By-product Credit (Optional)
+                <label className="block text-sm font-semibold text-text-primary mb-1">
+                  Oil Cake / Waste Sale (Optional)
                 </label>
                 <input
                   type="number"
@@ -319,8 +335,8 @@ export default function Processing() {
                   min="0"
                   value={formData.byProductValue}
                   onChange={(e) => setFormData({ ...formData, byProductValue: e.target.value })}
-                  className="input-field"
-                  placeholder="e.g. Oil cake value"
+                  className="input-field py-2.5 text-base"
+                  placeholder="e.g. 500"
                 />
               </div>
             </div>
@@ -328,56 +344,60 @@ export default function Processing() {
 
           <hr className="border-border" />
 
-          {/* Step 3: Labour, Other Charges & Final Price */}
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-primary mb-3">
-              3. Labour, Other Charges & Final Price
-            </h2>
+          {/* Step 3 */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">
+                3
+              </span>
+              <h2 className="text-base font-bold text-text-primary">Labour, Other Costs &amp; Profit</h2>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
               <div>
-                <label className="block text-sm font-medium text-text-primary mb-1">Labour Charges</label>
+                <label className="block text-sm font-semibold text-text-primary mb-1">Labour Cost</label>
                 <input
                   type="number"
                   step="0.01"
                   min="0"
                   value={formData.labourCharges}
                   onChange={(e) => setFormData({ ...formData, labourCharges: e.target.value })}
-                  className="input-field"
+                  className="input-field py-2.5 text-base"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-text-primary mb-1">Other Charges</label>
+                <label className="block text-sm font-semibold text-text-primary mb-1">Other Costs</label>
                 <input
                   type="number"
                   step="0.01"
                   min="0"
                   value={formData.otherCharges}
                   onChange={(e) => setFormData({ ...formData, otherCharges: e.target.value })}
-                  className="input-field"
+                  className="input-field py-2.5 text-base"
                   placeholder="Power, bottles..."
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-text-primary mb-1">Profit Margin (%)</label>
+                <label className="block text-sm font-semibold text-text-primary mb-1">Your Profit (%)</label>
                 <input
                   type="number"
                   step="0.1"
                   min="0"
                   value={formData.profitMarginPercent}
                   onChange={(e) => setFormData({ ...formData, profitMarginPercent: e.target.value })}
-                  className="input-field"
+                  className="input-field py-2.5 text-base"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-text-primary mb-1">Override Final Price</label>
+                <label className="block text-sm font-semibold text-text-primary mb-1">Set Own Price</label>
                 <input
                   type="number"
                   step="0.01"
                   min="0"
                   value={formData.customSellingPrice}
                   onChange={(e) => setFormData({ ...formData, customSellingPrice: e.target.value })}
-                  className="input-field"
-                  placeholder="Auto from margin"
+                  className="input-field py-2.5 text-base"
+                  placeholder="Optional"
                 />
               </div>
             </div>
@@ -385,100 +405,104 @@ export default function Processing() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
             <div>
-              <label className="block text-sm font-medium text-text-primary mb-1">Processing Date</label>
+              <label className="block text-sm font-semibold text-text-primary mb-1">Date</label>
               <input
                 type="date"
                 value={formData.processingDate}
                 onChange={(e) => setFormData({ ...formData, processingDate: e.target.value })}
-                className="input-field"
+                className="input-field py-2.5"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-text-primary mb-1">Notes</label>
+              <label className="block text-sm font-semibold text-text-primary mb-1">Note (Optional)</label>
               <input
                 type="text"
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                className="input-field"
-                placeholder="e.g. Batch #1 Groundnut cold-press"
+                className="input-field py-2.5"
+                placeholder="e.g. Groundnut oil batch 1"
               />
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
-            <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
+            <label className="flex items-center gap-2 text-sm font-medium text-text-primary cursor-pointer">
               <input
                 type="checkbox"
                 checked={formData.updateProductPrice}
                 onChange={(e) => setFormData({ ...formData, updateProductPrice: e.target.checked })}
-                className="rounded border-border"
+                className="rounded border-border w-4 h-4"
               />
-              Update finished product's selling price to Final Price
+              Save this Final Price as the item's selling price
             </label>
 
-            <button type="submit" disabled={submitting} className="btn-primary disabled:opacity-50">
-              {submitting ? 'Processing...' : 'Record Batch & Update Stock'}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn-primary py-3 px-6 text-base font-bold disabled:opacity-50"
+            >
+              {submitting ? 'Saving...' : 'Save & Update Stock'}
             </button>
           </div>
         </form>
 
-        {/* Live Breakdown Card */}
+        {/* Live Result Card */}
         <div className="card bg-gray-50 flex flex-col justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2">
+            <h2 className="text-lg font-bold text-text-primary mb-4 flex items-center gap-2">
               <Calculator className="w-5 h-5 text-primary" />
-              Live Cost Breakdown
+              Price Summary
             </h2>
 
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-text-secondary">Total Stock Cost:</span>
-                <span className="font-medium">{formatCurrency(totalStockCost, currency)}</span>
+                <span className="text-text-secondary">Raw Stock Cost:</span>
+                <span className="font-semibold">{formatCurrency(totalStockCost, currency)}</span>
               </div>
               {byProductCredit > 0 && (
                 <div className="flex justify-between text-success">
-                  <span>Less By-product Credit:</span>
+                  <span>Minus Oil Cake / Waste:</span>
                   <span>-{formatCurrency(byProductCredit, currency)}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-text-secondary">Outcome Yield:</span>
-                <span className="font-medium">{yieldPercent.toFixed(1)}%</span>
+                <span className="text-text-secondary">Oil Yield:</span>
+                <span className="font-semibold">{yieldPercent.toFixed(1)}%</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">
-                  Raw Cost / {selectedOutputProduct?.unit || 'unit'}:
+                  Raw Cost per {selectedOutputProduct?.unit || 'unit'}:
                 </span>
-                <span className="font-medium">{formatCurrency(outcomeBaseCostPerUnit, currency)}</span>
+                <span className="font-semibold">{formatCurrency(outcomeBaseCostPerUnit, currency)}</span>
               </div>
 
               <hr className="border-border" />
 
               <div className="flex justify-between">
-                <span className="text-text-secondary">+ Labour Charges:</span>
-                <span className="font-medium">{formatCurrency(labour, currency)}</span>
+                <span className="text-text-secondary">+ Labour Cost:</span>
+                <span className="font-semibold">{formatCurrency(labour, currency)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">+ Other Charges:</span>
-                <span className="font-medium">{formatCurrency(other, currency)}</span>
+                <span className="text-text-secondary">+ Other Costs:</span>
+                <span className="font-semibold">{formatCurrency(other, currency)}</span>
               </div>
 
               <hr className="border-border" />
 
-              <div className="flex justify-between text-base font-semibold text-text-primary">
-                <span>Total Production Cost:</span>
+              <div className="flex justify-between text-base font-bold text-text-primary">
+                <span>Total Cost:</span>
                 <span>{formatCurrency(totalProductionCost, currency)}</span>
               </div>
-              <div className="flex justify-between text-base font-semibold text-primary">
-                <span>Final Cost / {selectedOutputProduct?.unit || 'unit'}:</span>
+              <div className="flex justify-between text-base font-bold text-primary">
+                <span>Cost per {selectedOutputProduct?.unit || 'unit'}:</span>
                 <span>{formatCurrency(finalCostPerUnit, currency)}</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-6 p-4 bg-primary text-white rounded-lg text-center">
-            <p className="text-xs uppercase tracking-wider opacity-80">
-              Final Selling Price / {selectedOutputProduct?.unit || 'unit'}
+          <div className="mt-6 p-5 bg-green-600 text-white rounded-xl text-center shadow-sm">
+            <p className="text-xs uppercase tracking-wider font-semibold opacity-90">
+              Final Selling Price (1 {selectedOutputProduct?.unit || 'unit'})
             </p>
             <p className="text-3xl font-bold mt-1">{formatCurrency(finalSellingPrice, currency)}</p>
           </div>
@@ -488,12 +512,12 @@ export default function Processing() {
       {/* History Table */}
       <div className="card">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-          <h2 className="text-lg font-semibold text-text-primary">Processing History</h2>
+          <h2 className="text-lg font-bold text-text-primary">Past Batches</h2>
           <div className="relative w-full sm:w-64">
             <Search className="w-4 h-4 text-text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search by ref..."
+              placeholder="Search batch..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="input-field pl-9"
@@ -503,23 +527,23 @@ export default function Processing() {
 
         <div className="table-container">
           {loading ? (
-            <div className="p-8 text-center text-text-secondary">Loading processing batches...</div>
+            <div className="p-8 text-center text-text-secondary">Loading...</div>
           ) : batches.length === 0 ? (
             <div className="p-8 text-center text-text-secondary">
-              No processing batches recorded yet. Use the calculator above to convert raw stock into finished products.
+              No batches saved yet. Fill the 3 steps above and click "Save &amp; Update Stock".
             </div>
           ) : (
             <table className="table">
               <thead>
                 <tr>
-                  <th>Date & Ref</th>
+                  <th>Date</th>
                   <th>Raw Stock Used</th>
-                  <th>Outcome</th>
+                  <th>Output Made</th>
                   <th>Labour + Other</th>
                   <th>Total Cost</th>
-                  <th>Final Cost / Unit</th>
-                  <th>Final Price / Unit</th>
-                  <th className="text-right">Actions</th>
+                  <th>Cost / Unit</th>
+                  <th>Final Sell Price</th>
+                  <th className="text-right">Delete</th>
                 </tr>
               </thead>
               <tbody>
@@ -538,7 +562,7 @@ export default function Processing() {
                     <td>
                       <div className="font-medium">{b.outputProduct?.name}</div>
                       <div className="text-xs text-text-secondary">
-                        {b.outputQuantity} {b.outputProduct?.unit} ({b.yieldPercentage}% yield)
+                        {b.outputQuantity} {b.outputProduct?.unit} ({b.yieldPercentage}%)
                       </div>
                     </td>
                     <td>{formatCurrency((b.labourCharges || 0) + (b.otherCharges || 0), currency)}</td>
@@ -546,14 +570,14 @@ export default function Processing() {
                     <td>
                       {formatCurrency(b.finalCostPerUnit, currency)}/{b.outputProduct?.unit}
                     </td>
-                    <td className="font-semibold text-success">
+                    <td className="font-bold text-success">
                       {formatCurrency(b.finalSellingPrice, currency)}/{b.outputProduct?.unit}
                     </td>
                     <td className="text-right">
                       <button
                         onClick={() => handleDelete(b)}
                         className="p-1.5 text-danger hover:bg-red-50 rounded"
-                        title="Delete & Reverse Stock"
+                        title="Delete & Restore Stock"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

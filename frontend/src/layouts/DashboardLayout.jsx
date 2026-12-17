@@ -26,16 +26,16 @@ export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navigation = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Products & Stock', path: '/products', icon: Package },
-    { name: 'Incoming Loads', path: '/stock', icon: TruckIcon },
-    { name: 'Processing & Costing', path: '/processing', icon: Droplets },
-    { name: 'Sales', path: '/sales', icon: ShoppingCart },
+    { name: 'Home', path: '/dashboard', icon: LayoutDashboard },
+    { name: 'Items & Stock', path: '/products', icon: Package },
+    { name: 'Buy Stock', path: '/stock', icon: TruckIcon },
+    { name: 'Make Oil / Process', path: '/processing', icon: Droplets },
+    { name: 'Sell Items', path: '/sales', icon: ShoppingCart },
     { name: 'Expenses', path: '/expenses', icon: Receipt },
-    { name: 'Customers', path: '/customers', icon: Users },
-    { name: 'Suppliers', path: '/suppliers', icon: UserCheck },
-    { name: 'Payments', path: '/payments', icon: CreditCard },
-    { name: 'Reports', path: '/reports', icon: FileText },
+    { name: 'Buyers', path: '/customers', icon: Users },
+    { name: 'Sellers', path: '/suppliers', icon: UserCheck },
+    { name: 'Money In / Out', path: '/payments', icon: CreditCard },
+    { name: 'Profit Report', path: '/reports', icon: FileText },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];
 
@@ -70,9 +70,9 @@ export default function DashboardLayout() {
                     to={item.path}
                     className={`${
                       isActive
-                        ? 'bg-primary/50 text-white'
-                        : 'text-gray-300 hover:bg-primary/30 hover:text-white'
-                    } group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors`}
+                        ? 'bg-white/20 text-white font-semibold'
+                        : 'text-gray-200 hover:bg-white/10 hover:text-white'
+                    } group flex items-center px-3 py-3 text-base rounded-lg transition-colors`}
                   >
                     <Icon className="mr-3 flex-shrink-0 h-5 w-5" />
                     {item.name}
